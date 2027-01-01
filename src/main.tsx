@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { MotionConfig, motion } from 'motion/react'
 import {
   ArrowDown,
+  Goal,
+  Telescope,
   ArrowUp,
   ArrowUpRight,
   Check,
@@ -17,10 +19,11 @@ import {
 } from 'lucide-react'
 import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
-import { Stack } from './Stack'
-import { Projects, RoutingExample } from './Projects'
+import { Gateway } from './Gateway'
+import { Projects } from './Projects'
 import { email, github, linkedin, resume, skills } from './data'
 import './style.css'
+import './showcase.css'
 
 const sections = ['Home', 'Projects', 'Experience', 'About', 'Contact']
 
@@ -48,6 +51,7 @@ function Socials() {
 }
 
 function Header({ light, toggle }: { light: boolean; toggle: () => void }) {
+  const [profile, setProfile] = useState(false)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('Home')
   useEffect(() => {
@@ -84,10 +88,54 @@ function Header({ light, toggle }: { light: boolean; toggle: () => void }) {
       }}
     >
       <div className="bar wrap">
-        <a className="brand" href="#home" onClick={() => setOpen(false)}>
+        <button
+          className="brand"
+          aria-haspopup="dialog"
+          onClick={() => {
+            setOpen(false)
+            setProfile(true)
+          }}
+        >
           <img src="/ankan.webp" alt="" width="36" height="36" />
           Ankan Banerjee
-        </a>
+        </button>
+        {profile && (
+          <dialog
+            className="profile"
+            aria-labelledby="greeting"
+            ref={(node) => {
+              if (node && !node.open) node.showModal()
+            }}
+            onClose={() => setProfile(false)}
+            onKeyDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) e.currentTarget.close()
+            }}
+          >
+            <div className="inside">
+              <div className="section-title">
+                <img src="/ankan.webp" width="90" height="90" alt="Ankan Banerjee" />
+                <button
+                  className="icon"
+                  aria-label="Close introduction"
+                  onClick={(e) => e.currentTarget.closest('dialog')?.close()}
+                >
+                  <X />
+                </button>
+              </div>
+              <h2 id="greeting">Hey, I’m Ankan!</h2>
+              <p>
+                I’m a computer science student in Kolkata. I build tools that help people use AI,
+                from a gateway that routes requests across 12 providers to a search engine for PDFs.
+              </p>
+              <p>
+                When I’m away from my editor, I’m usually watching football or digging into a
+                question that caught my attention.
+              </p>
+              <Socials />
+            </div>
+          </dialog>
+        )}
         <nav id="navigation" className={open ? 'open' : ''} aria-label="Main">
           {sections.map((item) => (
             <a
@@ -130,7 +178,7 @@ function Header({ light, toggle }: { light: boolean; toggle: () => void }) {
   )
 }
 
-function Hero({ light }: { light: boolean }) {
+function Hero() {
   return (
     <section className="hero" id="home">
       <div className="wrap intro">
@@ -161,7 +209,7 @@ function Hero({ light }: { light: boolean }) {
             </span>
           </div>
         </div>
-        <Stack light={light} />
+        <Gateway />
       </div>
     </section>
   )
@@ -238,6 +286,30 @@ function About() {
         </div>
       </section>
       <section className="block">
+        <div className="wrap interests">
+          <h2>Beyond code</h2>
+          <div>
+            <article>
+              <Goal size={28} />
+              <h3>Reading the game</h3>
+              <p>
+                I love watching football the way a professional analyst would. I follow the runs off
+                the ball, look for what triggers a press, and rewind to see how a player found
+                space.
+              </p>
+            </article>
+            <article>
+              <Telescope size={28} />
+              <h3>Research rabbit holes</h3>
+              <p>
+                A random question can take over my evening. I’ll look up one detail, follow a
+                reference, and end up reading about a subject I’d barely heard of that morning.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section className="block">
         <div className="wrap split skills">
           <h2>Technical skills</h2>
           <dl>
@@ -305,9 +377,9 @@ function App() {
     <MotionConfig reducedMotion="user">
       <Header light={light} toggle={toggle} />
       <main>
-        <Hero light={light} />
+        <Hero />
         <Projects />
-        <RoutingExample />
+
         <Experience />
         <About />
         <Contact />
